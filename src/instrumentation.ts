@@ -1,0 +1,34 @@
+import * as Sentry from '@sentry/nextjs';
+
+const sentryOptions: Sentry.NodeOptions | Sentry.EdgeOptions = {
+  // Sentry DSN
+  dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+
+  // Disable Spotlight in development (causes memory overhead)
+  spotlight: false,
+
+  // Adds request headers and IP for users, for more info visit
+  sendDefaultPii: true,
+
+  // Lower sample rate in development to reduce overhead
+  tracesSampleRate: process.env.NODE_ENV === 'development' ? 0.1 : 1,
+
+  // Setting this option to true will print useful information to the console while you're setting up Sentry.
+  debug: false
+};
+
+export async function register() {
+  if (!process.env.NEXT_PUBLIC_SENTRY_DISABLED) {
+    if (process.env.NEXT_RUNTIME === 'nodejs') {
+      // Node.js Sentry configuration
+      Sentry.init(sentryOptions);
+    }
+
+    if (process.env.NEXT_RUNTIME === 'edge') {
+      // Edge Sentry configuration
+      Sentry.init(sentryOptions);
+    }
+  }
+}
+
+export const onRequestError = Sentry.captureRequestError;

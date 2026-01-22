@@ -1,0 +1,115 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: pililokal-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pililokal-network
+    restart: unless-stopped
+
+  # Development service (Docker-based Next.js - optional)
+  app-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: pililokal-app-dev
+    working_dir: /app
+    volumes:
+      # Mount source directories for hot reload (not entire project)
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./prisma:/app/prisma
+      - ./scripts:/app/scripts
+      # Config files needed for dev
+      - ./next.config.ts:/app/next.config.ts
+      - ./tsconfig.json:/app/tsconfig.json
+      - ./tailwind.config.ts:/app/tailwind.config.ts
+      - ./postcss.config.js:/app/postcss.config.js
+      # Keep node_modules in a named volume
+      - app_node_modules:/app/node_modules
+    # Resource limits to prevent memory issues
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 2G
+    # Don't expose port 3000 directly - Nginx will proxy to it
+    # ports:
+    #   - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=${DATABASE_URL}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+      - NEXTAUTH_URL=${NEXTAUTH_URL:-http://localhost:8080}
+      - NEXT_PUBLIC_SENTRY_DISABLED=${NEXT_PUBLIC_SENTRY_DISABLED:-true}
+      # Admin creation control
+      - CREATE_ADMIN_USER=${CREATE_ADMIN_USER:-false}
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - ADMIN_NAME=${ADMIN_NAME:-Admin}
+      # File watching for Docker (essential for hot reload)
+      - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
+      - CHOKIDAR_INTERVAL=300
+      - NEXT_WEBPACK_USEPOLLING=1
+      - NEXT_HMR_POLL_INTERVAL=300
+      # Turbopack disabled due to Docker reload issues
+      - NEXT_TURBOPACK=0
+      - NEXT_TELEMETRY_DISABLED=1
+    command: >
+      sh -c "
+        npx prisma db push --accept-data-loss &&
+        if [ \"$CREATE_ADMIN_USER\" = \"true\" ]; then
+          echo \"Creating admin user...\" &&
+          npx tsx scripts/create-admin.ts --email \"$ADMIN_EMAIL\" --password \"$ADMIN_PASSWORD\" --name \"$ADMIN_NAME\" --force || echo \"Admin creation failed or skipped. Continuing...\";
+        fi &&
+        npm run dev
+      "
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - dev
+      - full-docker
+    networks:
+      - pililokal-network
+    stdin_open: true
+    tty: true
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: pililokal-nginx
+    ports:
+      - "8080:80"  # Map host port 8080 to container port 80
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      # For SSL certificates (optional)
+      # - ./ssl:/etc/nginx/ssl:ro
+    networks:
+      - pililokal-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  app_node_modules:
+    driver: local
+
+networks:
+  pililokal-network:
+    driver: bridge

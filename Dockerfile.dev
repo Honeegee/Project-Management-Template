@@ -1,0 +1,41 @@
+# Development Dockerfile for Pililokal MVP
+# Optimized for hot reload and faster development cycles
+
+FROM node:20-alpine AS development
+
+# Install system dependencies
+RUN apk add --no-cache \
+    openssl \
+    curl \
+    git
+
+WORKDIR /app
+
+# Copy package files first for better caching
+COPY package.json package-lock.json* ./
+
+# Install dependencies with legacy peer deps to avoid conflicts
+# Added retry and timeout settings for unstable networks
+RUN npm config set legacy-peer-deps true && \
+    npm config set fetch-retries 5 && \
+    npm config set fetch-retry-mintimeout 20000 && \
+    npm config set fetch-retry-maxtimeout 120000 && \
+    npm install --no-audit --no-fund
+
+# Copy Prisma schema and generate client
+COPY prisma ./prisma
+RUN npx prisma generate
+
+# Copy the rest of the application
+# (This will be overridden by docker-compose volumes in development)
+COPY . .
+
+# Set environment variables for development
+ENV NODE_ENV=development
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Expose ports
+EXPOSE 3000
+
+# Default command (can be overridden in docker-compose)
+CMD ["npm", "run", "dev"]

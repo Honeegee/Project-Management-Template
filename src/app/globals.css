@@ -1,0 +1,322 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+@import './theme.css';
+
+:root {
+  --radius: 0.625rem;
+
+  /* Light Mode - Navy Blue & Dark Gold Palette */
+  --background: linear-gradient(
+    135deg,
+    oklch(98.145% 0.00464 258.638) 0%,
+    oklch(97.49% 0.00261 230.432) 100%
+  );
+  --background-solid: oklch(0.94 0.025 237);
+  --foreground: oklch(0.15 0.03 240);
+
+  --card: oklch(0.98 0.01 240);
+  --card-foreground: oklch(0.15 0.03 240);
+
+  --popover: oklch(0.98 0.01 240);
+  --popover-foreground: oklch(0.15 0.03 240);
+
+  /* Dark Metallic Gold Primary */
+  --primary: oklch(0.58 0.15 75);
+  --primary-foreground: oklch(0.98 0.01 240);
+
+  /* Dark Blue Secondary */
+  --secondary: oklch(96.62% 0.00353 248.57);
+  --secondary-foreground: oklch(0.98 0.01 240);
+
+  /* Muted Navy */
+  --muted: oklch(0.88 0.03 235);
+  --muted-foreground: oklch(0.4 0.05 240);
+
+  /* Accent Dark Gold */
+  --accent: oklch(0.65 0.14 70);
+  --accent-foreground: oklch(0.98 0.01 240);
+
+  /* Red Accent */
+  --accent-red: oklch(0.6 0.22 25);
+  --accent-red-foreground: oklch(0.99 0 0);
+
+  /* Destructive remains warm */
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  /* Borders & Inputs - Navy Blue */
+  --border: oklch(0.82 0.04 235);
+  --input: oklch(0.9 0.03 238);
+  --ring: oklch(0.58 0.15 75);
+
+  /* Chart Colors - Dark Gold & Blue Spectrum */
+  --chart-1: oklch(0.58 0.15 75);
+  --chart-2: oklch(0.35 0.12 240);
+  --chart-3: oklch(0.52 0.14 68);
+  --chart-4: oklch(0.45 0.1 235);
+  --chart-5: oklch(0.62 0.13 80);
+
+  /* Sidebar - Red to Dark Navy Blue Gradient */
+  --sidebar: linear-gradient(
+    180deg,
+    oklch(0.25 0.12 255) 0%,
+    oklch(0.18 0.08 15) 100%
+  );
+  --sidebar-solid: oklch(0.22 0.1 250);
+  --sidebar-foreground: oklch(0.95 0.01 240);
+  --sidebar-primary: oklch(0.58 0.15 75);
+  --sidebar-primary-foreground: oklch(0.98 0.01 240);
+  --sidebar-accent: oklch(0.28 0.08 250);
+  --sidebar-accent-foreground: oklch(0.95 0.01 240);
+  --sidebar-border: oklch(0.3 0.06 250);
+  --sidebar-ring: oklch(0.58 0.15 75);
+}
+
+.dark {
+  /* Dark Mode - Slate 950 & Dark Metallic Gold Palette */
+  --background: linear-gradient(
+    135deg,
+    oklch(17.327% 0.04355 248.199) 5%,
+    oklch(15.022% 0.05068 259.012) 100%
+  );
+  --background-solid: oklch(0.075 0.0175 237); /* slate-950 equivalent */
+  --foreground: oklch(0.98 0.005 240);
+
+  --card: oklch(0.12 0.02 238);
+  --card-foreground: oklch(0.98 0.005 240);
+
+  --popover: oklch(0.13 0.02 238);
+  --popover-foreground: oklch(0.98 0.005 240);
+
+  /* Dark Metallic Gold Primary for Dark Mode */
+  --primary: oklch(0.65 0.16 75);
+  --primary-foreground: oklch(0.06 0.02 235);
+
+  /* Slate-800 Secondary */
+  --secondary: oklch(9.126% 0.01898 233.535);
+  --secondary-foreground: oklch(0.95 0.01 240);
+
+  /* Muted Slate-800 */
+  --muted: oklch(0.16 0.023 238);
+  --muted-foreground: oklch(0.65 0.02 240);
+
+  /* Accent Dark Gold */
+  --accent: oklch(0.58 0.15 70);
+  --accent-foreground: oklch(0.98 0.005 240);
+
+  /* Red Accent */
+  --accent-red: oklch(0.68 0.24 25);
+  --accent-red-foreground: oklch(0.98 0.005 240);
+
+  /* Destructive - Warm Red */
+  --destructive: oklch(0.65 0.22 25);
+  --destructive-foreground: oklch(0.98 0.005 240);
+
+  /* Borders & Inputs - Slate-800 with subtle glow */
+  --border: oklch(0.22 0.03 238);
+  --input: oklch(0.16 0.025 238);
+  --ring: oklch(0.65 0.16 75);
+
+  /* Chart Colors - Dark Gold & Slate Spectrum */
+  --chart-1: oklch(0.65 0.16 75);
+  --chart-2: oklch(0.45 0.12 240);
+  --chart-3: oklch(0.58 0.15 68);
+  --chart-4: oklch(0.55 0.1 235);
+  --chart-5: oklch(0.7 0.14 80);
+
+  /* Sidebar - Red to Dark Navy Blue Gradient (Dark Mode) */
+  --sidebar: linear-gradient(
+    180deg,
+    oklch(0.2 0.1 255) 0%,
+    oklch(0.14 0.06 15) 100%
+  );
+  --sidebar-solid: oklch(0.17 0.08 250);
+  --sidebar-foreground: oklch(0.95 0.01 240);
+  --sidebar-primary: oklch(0.65 0.16 75);
+  --sidebar-primary-foreground: oklch(0.06 0.02 235);
+  --sidebar-accent: oklch(0.22 0.06 250);
+  --sidebar-accent-foreground: oklch(0.95 0.01 240);
+  --sidebar-border: oklch(0.26 0.05 250);
+  --sidebar-ring: oklch(0.65 0.16 75);
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background-solid);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-red: var(--accent-red);
+  --color-accent-red-foreground: var(--accent-red-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar-solid);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    background: var(--background);
+    @apply text-foreground font-sans;
+  }
+
+  /* Responsive font sizes */
+  html {
+    font-size: 14px;
+  }
+
+  @media (min-width: 640px) {
+    html {
+      font-size: 15px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    html {
+      font-size: 16px;
+    }
+  }
+
+  /* Apply gradient backgrounds where needed */
+  .bg-background {
+    background: var(--background);
+  }
+
+  .bg-sidebar {
+    background: var(--sidebar);
+  }
+
+  /* Gradient utilities - Dark Gold & Navy */
+  .gradient-navy-subtle {
+    background: linear-gradient(
+      135deg,
+      oklch(0.95 0.02 240) 0%,
+      oklch(0.92 0.03 235) 100%
+    );
+  }
+
+  .gradient-gold-vivid {
+    background: linear-gradient(
+      135deg,
+      oklch(0.65 0.16 75) 0%,
+      oklch(0.58 0.15 70) 100%
+    );
+  }
+
+  .gradient-navy-gold {
+    background: linear-gradient(
+      135deg,
+      oklch(0.25 0.08 240) 0%,
+      oklch(0.58 0.15 75) 100%
+    );
+  }
+
+  .gradient-sidebar-light {
+    background: linear-gradient(
+      180deg,
+      oklch(0.28 0.1 240) 0%,
+      oklch(0.22 0.12 238) 100%
+    );
+  }
+
+  .dark .gradient-navy-subtle {
+    background: linear-gradient(
+      135deg,
+      oklch(0.09 0.015 240) 0%,
+      oklch(0.06 0.02 235) 100%
+    );
+  }
+
+  .dark .gradient-gold-vivid {
+    background: linear-gradient(
+      135deg,
+      oklch(0.65 0.16 75) 0%,
+      oklch(0.58 0.15 70) 100%
+    );
+  }
+
+  .dark .gradient-navy-gold {
+    background: linear-gradient(
+      135deg,
+      oklch(0.12 0.02 238) 0%,
+      oklch(0.65 0.16 75) 100%
+    );
+  }
+
+  .dark .gradient-sidebar-light {
+    background: linear-gradient(
+      180deg,
+      oklch(0.13 0.025 240) 0%,
+      oklch(0.09 0.03 235) 100%
+    );
+  }
+
+  /* Fixed metallic gold for logo */
+  .text-logo-gold {
+    color: oklch(0.58 0.15 75);
+  }
+}
+
+/* View Transition Wave Effect */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 0;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+}
+
+@keyframes reveal {
+  from {
+    clip-path: circle(0% at var(--x, 50%) var(--y, 50%));
+    opacity: 0.7;
+  }
+  to {
+    clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+    opacity: 1;
+  }
+}
+
+::view-transition-new(root) {
+  animation: reveal 0.4s ease-in-out forwards;
+}

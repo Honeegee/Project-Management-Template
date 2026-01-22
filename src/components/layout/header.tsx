@@ -1,0 +1,37 @@
+import React from 'react';
+import { SidebarTrigger } from '../ui/sidebar';
+import { Separator } from '../ui/separator';
+import { Breadcrumbs } from '../breadcrumbs';
+import SearchInput from '../search-input';
+import { UserNav } from './user-nav';
+import { ThemeSelector } from '../theme-selector';
+
+export default function Header() {
+  return (
+    <header className='flex h-16 shrink-0 items-center justify-between gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12'>
+      <div className='flex items-center gap-2 px-4 min-w-0 flex-1'>
+        <div className='flex-shrink-0'>
+          <SidebarTrigger className='-ml-1' />
+        </div>
+        <Separator orientation='vertical' className='mr-2 h-4 flex-shrink-0' />
+        <div className='min-w-0'>
+          <Breadcrumbs />
+        </div>
+      </div>
+
+      <div className='flex items-center gap-2 px-4 flex-shrink-0'>
+        <div className='hidden md:flex'>
+          <SearchInput />
+        </div>
+        <div className='flex items-center gap-1'>
+          <div className='flex-shrink-0'>
+            <UserNav />
+          </div>
+          <div className='hidden sm:flex flex-shrink-0'>
+            <ThemeSelector />
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}

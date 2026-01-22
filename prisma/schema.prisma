@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String  @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model User {
+  id            String     @id @default(cuid())
+  name          String?
+  email         String     @unique
+  emailVerified DateTime?  @map("email_verified")
+  password      String
+  image         String?
+  role          Role       @default(REGULAR)
+  workspaces    Workspace[] @default([LVS, PILILOKAL])
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+  active        Boolean    @default(true)
+  accounts      Account[]
+  assets        Asset[]
+  clients       Client[]
+  emailsSent    Email[]
+  sessions      Session[]
+  tasksAssigned Task[]     @relation("TaskAssignee")
+  tasksCreated  Task[]     @relation("TaskCreator")
+
+  @@map("users")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+model Task {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  status      TaskStatus @default(TODO)
+  workspace   Workspace  @default(LVS)
+  dueDate     DateTime?  @map("due_date")
+  createdById String     @map("created_by_id")
+  assigneeId  String?    @map("assignee_id")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  assignee    User?      @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  createdBy   User       @relation("TaskCreator", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([createdById])
+  @@index([assigneeId])
+  @@index([workspace])
+  @@index([status])
+  @@map("tasks")
+}
+
+model Client {
+  id          String   @id @default(cuid())
+  name        String
+  email       String?
+  phone       String?
+  company     String?
+  tags        String[] @default([])
+  location    String?
+  notes       String?
+  createdById String   @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  assets      Asset[]
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  emails      Email[]
+
+  @@index([createdById])
+  @@map("clients")
+}
+
+model Asset {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  fileUrl     String   @map("file_url")
+  fileType    String?  @map("file_type")
+  clientId    String?  @map("client_id")
+  createdById String   @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  client      Client?  @relation(fields: [clientId], references: [id])
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([createdById])
+  @@map("assets")
+}
+
+model Email {
+  id             String   @id @default(cuid())
+  subject        String
+  body           String
+  recipientEmail String   @map("recipient_email")
+  clientId       String?  @map("client_id")
+  sentById       String   @map("sent_by_id")
+  sentAt         DateTime @default(now()) @map("sent_at")
+  client         Client?  @relation(fields: [clientId], references: [id])
+  sentBy         User     @relation(fields: [sentById], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([sentById])
+  @@map("emails")
+}
+
+model CalendarEvent {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  startTime   DateTime  @map("start_time")
+  endTime     DateTime  @map("end_time")
+  location    String?
+  meetingUrl  String?   @map("meeting_url")
+  allDay      Boolean   @default(false) @map("all_day")
+  workspace   Workspace @default(LVS)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@index([startTime])
+  @@index([workspace])
+  @@map("calendar_events")
+}
+
+enum Role {
+  ADMIN
+  REGULAR
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum Workspace {
+  LVS
+  PILILOKAL
+}

@@ -1,0 +1,23 @@
+#!/bin/sh
+# Windows-compatible pre-push hook that avoids Prisma generate issues
+echo "Running pre-push build check..."
+
+# Check if we're on Windows
+if [ "$OS" = "Windows_NT" ]; then
+    echo "Windows detected - using simplified build to avoid Prisma file permission issues"
+    # On Windows, just run next build without prisma generate
+    # Prisma client should already be generated during development
+    npx next build
+else
+    # On Unix-like systems, we can run the full build
+    echo "Unix-like system detected - running full build"
+    npm run build
+fi
+
+# If build fails, exit with error
+if [ $? -ne 0 ]; then
+    echo "Build failed - push aborted"
+    exit 1
+fi
+
+echo "Build successful - proceeding with push"
